@@ -1,0 +1,24 @@
+# Secrets / config
+.env
+.env.*
+!.env.example
+*.key
+secrets.*
+
+# Game saves
+.greenlit/
+save.json
+*.save
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
