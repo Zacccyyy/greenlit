@@ -742,6 +742,12 @@ def _break_room(state, events):
                 typewrite("  You back into the main corridor.", speed='slow', color=C.DGRAY)
                 audio.play_door_slam()
                 typewrite("  The door slams behind you.", speed='slow', color=C.DGRAY)
+                blank()
+                # Fluffy is still loose in there, unresolved — but the player has
+                # left the room, so progression must not stay gated on it.
+                state.flag("break_room_cleared")
+                _lights_cut_out()
+                return None
             elif result == "env_win":
                 blank()
                 typewrite("  Something in this station did this to a rabbit.",

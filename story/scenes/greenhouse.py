@@ -497,6 +497,7 @@ def _plant_initiates(state):
             player_said = "What are you?"
         elif _wants_to_leave_plant(player_said):
             if first_turn:
+                first_turn = False
                 blank()
                 typewrite("  Your feet don't move.", color=C.DRED, speed='slow')
                 typewrite("  Not yet.", color=C.DGRAY, speed='crawl')

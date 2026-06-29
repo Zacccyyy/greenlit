@@ -347,20 +347,82 @@ def get_input(prompt='', color=C.CYAN):
     _flush_pending_events()
     sys.stdout.write(f"\n{color}> {C.RESET}")
     sys.stdout.flush()
-    result = input().strip()
+    result = _blocking_readline().strip()
     _reset_idle()
     _maybe_flag_repetition(result)
     return result
+
+
+# ── Windows stdin handling ──────────────────────────────────────────────────
+#
+# select() only works on sockets on native Windows (not stdin/pipes), so timed
+# reads there need a different approach. A naive "spawn one reader thread per
+# call, abandon it on timeout" design leaks a thread blocked on readline()
+# forever every time a prompt times out — and a second call's reader thread
+# then races the orphaned one for the next line of input, which can silently
+# swallow whatever the player types. Instead we run exactly ONE persistent
+# background reader for the lifetime of the process, feeding every line into
+# a single shared queue; every stdin read (timed or not) drains that same
+# queue, so there's never more than one reader and nothing typed is ever lost
+# — at worst it's waiting in the queue for the next prompt.
+import queue as _queue
+
+_stdin_queue: "_queue.Queue" = None
+_stdin_reader_started = False
+
+
+def _ensure_stdin_reader():
+    global _stdin_queue, _stdin_reader_started
+    if _stdin_reader_started:
+        return
+    _stdin_reader_started = True
+    _stdin_queue = _queue.Queue()
+
+    def _reader():
+        while True:
+            try:
+                line = sys.stdin.readline()
+            except Exception:
+                line = ''
+            _stdin_queue.put(line.rstrip('\n'))
+            if line == '':   # EOF
+                break
+
+    threading.Thread(target=_reader, daemon=True).start()
+
+
+def _blocking_readline():
+    """Cross-platform: block until a full line is available, no timeout."""
+    if os.name != 'nt':
+        return sys.stdin.readline().rstrip('\n')
+    _ensure_stdin_reader()
+    return _stdin_queue.get()
+
+
+def _readline_with_timeout(timeout):
+    """Cross-platform: read a line within timeout seconds, else give up.
+    Returns the line (no trailing newline) or None on timeout."""
+    if os.name != 'nt':
+        ready, _, _ = select.select([sys.stdin], [], [], timeout)
+        if ready:
+            return sys.stdin.readline().rstrip('\n')
+        return None
+
+    _ensure_stdin_reader()
+    try:
+        return _stdin_queue.get(timeout=timeout)
+    except _queue.Empty:
+        return None
 
 
 def timed_input(prompt='', timeout=30, color=C.CYAN):
     _flush_pending_events()
     sys.stdout.write(f"\n{color}> {C.RESET}")
     sys.stdout.flush()
-    ready, _, _ = select.select([sys.stdin], [], [], timeout)
-    if ready:
+    line = _readline_with_timeout(timeout)
+    if line is not None:
         _reset_idle()
-        return sys.stdin.readline().rstrip('\n').strip()
+        return line.strip()
     sys.stdout.write('\n')
     sys.stdout.flush()
     return None
@@ -396,12 +458,11 @@ def countdown_input(prompt, timeout=30, color=C.YELLOW):
     ticker = threading.Thread(target=_tick, daemon=True)
     ticker.start()
 
-    ready, _, _ = select.select([sys.stdin], [], [], timeout)
+    line = _readline_with_timeout(timeout)
     stop_tick.set()
-    if ready:
-        line = sys.stdin.readline().rstrip('\n').strip()
+    if line is not None:
         _reset_idle()
-        return line
+        return line.strip()
     sys.stdout.write(f"\n{C.RED}[TIME]{C.RESET}\n")
     sys.stdout.flush()
     return None

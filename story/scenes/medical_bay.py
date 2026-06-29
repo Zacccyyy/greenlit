@@ -84,7 +84,7 @@ def _medical_loop(state, events):
             if result:
                 return result
 
-        elif is_hostile_action(choice, 'reyes', 'doctor', 'woman', 'her') and not state.get_flag("reyes_fled"):
+        elif is_hostile_action(choice, 'reyes', 'doctor', 'woman', 'her', 'figure', 'corner', 'person') and not state.get_flag("reyes_fled"):
             npc_deflects_and_flees(state, "dr_reyes", "Dr. Reyes", "reyes_fled")
             state.flag("reyes_spoken")
 
@@ -376,7 +376,7 @@ def _procedure_room_explore(state):
             typewrite("  Standard sedation kit. Still intact.", color=C.DGRAY, speed='slow')
             blank()
 
-        elif is_hostile_action(choice, 'reyes', 'doctor', 'woman', 'her') and not state.get_flag("reyes_fled"):
+        elif is_hostile_action(choice, 'reyes', 'doctor', 'woman', 'her', 'figure', 'corner', 'person') and not state.get_flag("reyes_fled"):
             npc_deflects_and_flees(state, "dr_reyes", "Dr. Reyes", "reyes_fled")
             state.flag("reyes_spoken")
 

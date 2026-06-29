@@ -35,9 +35,11 @@ export ANTHROPIC_API_KEY=your-own-key-here   # see .env.example — optional, se
 python3 main.py
 ```
 
+On Windows (cmd.exe), set the key with `set ANTHROPIC_API_KEY=your-own-key-here` instead of `export`; in PowerShell use `$env:ANTHROPIC_API_KEY="your-own-key-here"`. The game runs natively on Windows, macOS, and Linux — terminal input, audio, and the desktop-note files are all handled through cross-platform code paths (no `curses`, no POSIX-only system calls).
+
 An Anthropic API key is needed for the LLM-driven NPC conversations and the creative-combat rating system to actually call the model. The key is only ever read from your own `ANTHROPIC_API_KEY` environment variable (`ai/npc.py::get_client()`) — nothing is hardcoded or shipped in this repo, and no `.env` file is loaded automatically, so you must export your own key into your shell session as shown above (`.env.example` is just a reference for the variable name). Without a key, the game still runs start to finish — NPCs fall back to a flat "looks at you but says nothing" line, the narrator falls back to scripted dead-ends, and combat rates everything as `STANDARD` — so you can explore the engine, but the conversations are the part worth a key for.
 
-Best experienced in a maximized terminal window with sound on.
+Best experienced in a maximized terminal window with sound on. On Windows, [Windows Terminal](https://aka.ms/terminal) or a recent PowerShell renders the colour/animation effects better than legacy `cmd.exe`.
 
 ## Tech
 

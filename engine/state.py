@@ -18,10 +18,13 @@ class GameState:
 
         # npc_id -> {"trust": 0-3, "alive": bool, "plant": bool, "dead_known": bool}
         self.npcs: dict = {
-            "yuna_park":   {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
-            "marcus_webb": {"trust": 0, "alive": False, "plant": False, "dead_known": False},
-            "dr_voss":     {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
-            "jin":         {"trust": 0, "alive": True,  "plant": False, "dead_known": False},
+            "yuna_park":            {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
+            "marcus_webb":          {"trust": 0, "alive": False, "plant": False, "dead_known": False},
+            "dr_voss":              {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
+            "jin":                  {"trust": 0, "alive": True,  "plant": False, "dead_known": False},
+            "dr_reyes":             {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
+            "dr_moran":             {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
+            "specimen_k_basement":  {"trust": 0, "alive": True,  "plant": True,  "dead_known": False},
         }
 
         # per-NPC conversation history for AI

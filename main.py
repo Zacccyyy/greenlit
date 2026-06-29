@@ -4,6 +4,16 @@ import sys
 import time
 import datetime
 
+try:
+    # Translates ANSI colour codes to Win32 console calls on older Windows
+    # terminals that don't natively support them. No-op on macOS/Linux, and
+    # also a no-op on modern Windows 10/11 terminals that already have
+    # native VT processing enabled.
+    import colorama
+    colorama.init()
+except Exception:
+    pass
+
 from audio import audio
 from engine.display import (
     typewrite, print_art, clear, pause, separator, blank,
@@ -401,8 +411,10 @@ def _run_game(state: GameState, events: TimedEventManager, start_scene: str):
         scene_fn = SCENES[current]
         next_scene = scene_fn(state, events)
 
-        # Death check
-        if not state.is_alive():
+        # Death check — skipped once we're already running an ending scene,
+        # otherwise a become-ending reached at hp<=0 would re-redirect to
+        # itself forever (endings are terminal; nothing resets hp/consumed).
+        if current not in _ENDING_SCENES and not state.is_alive():
             if _check_become_ending(state):
                 next_scene = "ending_become"
             else:
